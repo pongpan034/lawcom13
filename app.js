@@ -60,7 +60,10 @@ const App = {
     },
     studentsRoster: [],
     quizRecords: [],
-    lastSubmittedRecord: null
+    lastSubmittedRecord: null,
+    lastCheatTriggerTime: 0,
+    tabHiddenStartTime: null,
+    isTouchActive: false
   },
 
   // Sound Synthesizer (Web Audio API)
@@ -127,9 +130,6 @@ const App = {
     if (savedTVMode === 'true') {
       App.enableTVMode(true);
     }
-
-    // Populate Roster Dropdown
-    App.populateRosterDropdown();
 
     // Render 13 Law Cards in Infographic Modal
     App.render13LawCards();
@@ -410,48 +410,18 @@ function doPost(e) {
   },
 
   // ---------------------------------------------------------------------------
-  // STUDENT SELECTION & ROSTER LOGIC
+  // STUDENT INPUT HANDLING (ONLY STUDENT ID & FULL NAME)
   // ---------------------------------------------------------------------------
-  populateRosterDropdown: () => {
-    const select = document.getElementById('student-roster-select');
-    const selectedClass = document.getElementById('student-class-select').value;
-    
-    select.innerHTML = '<option value="">-- กรุณาเลือกชื่อ-นามสกุล และรหัส --</option>';
-    
-    const filtered = selectedClass === 'other' 
-      ? App.state.studentsRoster 
-      : App.state.studentsRoster.filter(s => s.className === selectedClass);
+  onStudentIdInput: (idVal) => {
+    const trimmedId = idVal.trim();
+    if (!trimmedId) return;
 
-    filtered.forEach(student => {
-      const option = document.createElement('option');
-      option.value = student.id;
-      option.textContent = `${student.id} - ${student.name} (${student.className})`;
-      select.appendChild(option);
-    });
-  },
-
-  onClassSelected: () => {
-    App.populateRosterDropdown();
-    document.getElementById('student-id-input').value = '';
-    document.getElementById('student-name-input').value = '';
-  },
-
-  onRosterStudentSelected: () => {
-    const studentId = document.getElementById('student-roster-select').value;
-    if (!studentId) return;
-
-    const student = App.state.studentsRoster.find(s => s.id === studentId);
-    if (student) {
-      document.getElementById('student-id-input').value = student.id;
-      document.getElementById('student-name-input').value = student.name;
+    // Optional Auto-complete Name from Roster if ID matches
+    const matched = App.state.studentsRoster.find(s => s.id === trimmedId);
+    const nameInput = document.getElementById('student-name-input');
+    if (matched && nameInput && !nameInput.value.trim()) {
+      nameInput.value = matched.name;
     }
-  },
-
-  toggleManualInput: () => {
-    document.getElementById('student-id-input').value = '';
-    document.getElementById('student-name-input').value = '';
-    document.getElementById('student-id-input').focus();
-    App.showToast('พิมพ์รหัสนักศึกษาและชื่อ-นามสกุลระบุเองได้ทันที', 'info');
   },
 
   onModeChanged: (mode) => {
@@ -464,19 +434,22 @@ function doPost(e) {
   startQuiz: () => {
     const idInput = document.getElementById('student-id-input').value.trim();
     const nameInput = document.getElementById('student-name-input').value.trim();
-    const classSelect = document.getElementById('student-class-select').value;
 
     if (!idInput || !nameInput) {
-      App.showToast('กรุณาระบุรหัสนักศึกษา และชื่อ-นามสกุล ให้ครบถ้วนก่อนเริ่มทำข้อสอบ', 'error');
+      App.showToast('กรุณากรอกรหัสนักศึกษา และชื่อ-นามสกุล ให้ครบถ้วน', 'error');
       App.playSound('alert');
       return;
     }
+
+    // Auto-detect class from roster if available, otherwise default to '-'
+    const matched = App.state.studentsRoster.find(s => s.id === idInput);
+    const resolvedClass = matched ? matched.className : '-';
 
     // Save Student State
     App.state.currentStudent = {
       id: idInput,
       name: nameInput,
-      className: classSelect === 'other' ? 'ทั่วไป' : classSelect
+      className: resolvedClass
     };
 
     // Prepare Questions based on Mode
@@ -765,9 +738,9 @@ function doPost(e) {
   // RESULT SCREEN & REVIEW
   // ---------------------------------------------------------------------------
   renderResultScreen: (record) => {
-    document.getElementById('result-score-number').textContent = record.score;
-    document.getElementById('result-total-number').textContent = `เต็ม ${record.totalScore} คะแนน`;
-    document.getElementById('result-student-summary').textContent = `${record.studentName} (รหัส ${record.studentId}) • ${record.className}`;
+    document.getElementById('result-student-summary').textContent = record.className && record.className !== '-'
+      ? `${record.studentName} (รหัส ${record.studentId}) • ${record.className}`
+      : `${record.studentName} (รหัส ${record.studentId})`;
     
     document.getElementById('result-metric-percent').textContent = `${record.percentage}%`;
     document.getElementById('result-metric-time').textContent = record.timeSpentText;
@@ -880,23 +853,47 @@ function doPost(e) {
   },
 
   // ---------------------------------------------------------------------------
-  // ANTI-CHEAT (TAB SWITCH & BLUR DETECTION)
+  // ANTI-CHEAT (TAB SWITCH & APP SWITCH DETECTION - OPTIMIZED FOR MOBILE)
   // ---------------------------------------------------------------------------
   setupAntiCheat: () => {
+    // 1. Detect actual tab / app switching via visibilitychange (Standard W3C)
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && App.state.isQuizActive && App.state.currentView === 'quiz') {
-        App.triggerAntiCheatEvent();
+      if (!App.state.isQuizActive || App.state.currentView !== 'quiz') return;
+
+      if (document.visibilityState === 'hidden' || document.hidden) {
+        // Record timestamp when the user leaves the tab or switches app
+        App.state.tabHiddenStartTime = Date.now();
+      } else if (document.visibilityState === 'visible' && !document.hidden) {
+        // When student returns to the tab
+        if (App.state.tabHiddenStartTime) {
+          const durationHidden = Date.now() - App.state.tabHiddenStartTime;
+          App.state.tabHiddenStartTime = null;
+
+          // Must actually be out of the tab for more than 1.2 seconds to avoid scroll/viewport bounce glitches
+          if (durationHidden >= 1200) {
+            App.triggerAntiCheatEvent();
+          }
+        }
       }
     });
 
-    window.addEventListener('blur', () => {
-      if (App.state.isQuizActive && App.state.currentView === 'quiz') {
-        App.triggerAntiCheatEvent();
-      }
-    });
+    // 2. Track touch activity to ensure smooth mobile scrolling without false alarms
+    window.addEventListener('touchstart', () => { App.state.isTouchActive = true; }, { passive: true });
+    window.addEventListener('touchend', () => { 
+      setTimeout(() => { App.state.isTouchActive = false; }, 400); 
+    }, { passive: true });
+    window.addEventListener('touchcancel', () => { App.state.isTouchActive = false; }, { passive: true });
+
+    // Note: NEVER use window.onblur on mobile browsers as it triggers during normal scrolling,
+    // address bar collapse, overscroll bounce, and virtual keyboard events.
   },
 
   triggerAntiCheatEvent: () => {
+    // Cooldown check (prevent multiple triggers within 3 seconds)
+    const now = Date.now();
+    if (now - (App.state.lastCheatTriggerTime || 0) < 3000) return;
+    App.state.lastCheatTriggerTime = now;
+
     App.state.tabSwitchCount++;
     document.getElementById('quiz-tab-switches').textContent = App.state.tabSwitchCount;
     App.updateAntiCheatBadge(App.state.tabSwitchCount);
@@ -1358,7 +1355,6 @@ function doPost(e) {
 
   closeRosterModal: () => {
     document.getElementById('roster-modal').classList.add('hidden');
-    App.populateRosterDropdown();
   },
 
   renderRosterPreview: () => {
