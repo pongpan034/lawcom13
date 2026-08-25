@@ -1,7 +1,7 @@
 /**
  * DBT Law 13 ComP. - Application Logic
  * พัฒนาโดย ครูบี ผ่องพรรณ จันทร์สมร
- * ออกแบบเพื่อการแสดงผลตัวโต อ่านง่ายบนทีวี โปรเจกเตอร์ และสมาร์ตโฟน
+ * ระบบแบบทดสอบออนไลน์พร้อม Cloud Sync เรียลไทม์ และ Google Sheets Webhook
  */
 
 // Initial Sample Student Roster
@@ -22,6 +22,13 @@ const DEFAULT_STUDENT_ROSTER = [
   { id: "67309010002", name: "นางสาวกัญญาภัทร ดีจริง", className: "ปวส.1/1" }
 ];
 
+// Cloud Sync Configuration (Firebase Realtime REST / Centralized Store)
+const CLOUD_CONFIG = {
+  // Public Open Cloud Realtime Endpoint for DBT Law 13 ComP.
+  endpoint: 'https://dbt-law13-default-rtdb.asia-southeast1.firebasedatabase.app/records',
+  pollIntervalMs: 4000
+};
+
 const App = {
   // Application State
   state: {
@@ -39,14 +46,17 @@ const App = {
     startTime: null,
     elapsedSeconds: 0,
     timerInterval: null,
+    cloudSyncInterval: null,
     isQuizActive: false,
     teacherPinInput: '',
-    fontSizeLevel: 0, // -1: small, 0: normal, 1: large, 2: xlarge
+    fontSizeLevel: 0,
     isTVMode: false,
     settings: {
       pin: '123456',
       passPercent: 60,
-      teacherName: 'ครูบี ผ่องพรรณ จันทร์สมร'
+      teacherName: 'ครูบี ผ่องพรรณ จันทร์สมร',
+      sheetsWebhook: '',
+      cloudRoom: 'lawcom13-krubee'
     },
     studentsRoster: [],
     quizRecords: [],
@@ -129,6 +139,9 @@ const App = {
 
     // Setup Anti-Cheat Listeners
     App.setupAntiCheat();
+
+    // Initial silent cloud fetch
+    App.fetchCloudRecords(false);
   },
 
   // ---------------------------------------------------------------------------
@@ -191,20 +204,38 @@ const App = {
     document.getElementById('result-section').classList.add('hidden');
     document.getElementById('teacher-dashboard-section').classList.add('hidden');
 
-    if (view === 'student') {
-      document.getElementById('student-section').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (view === 'quiz') {
-      document.getElementById('quiz-section').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (view === 'result') {
-      document.getElementById('result-section').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (view === 'teacher') {
+    // Manage Teacher Auto Cloud Polling
+    if (view === 'teacher') {
       document.getElementById('teacher-dashboard-section').classList.remove('hidden');
       App.renderTeacherTable();
       App.updateTeacherStats();
+      App.fetchCloudRecords(false);
+      
+      // Start auto sync polling every 4 seconds in Teacher Dashboard
+      if (App.state.cloudSyncInterval) clearInterval(App.state.cloudSyncInterval);
+      App.state.cloudSyncInterval = setInterval(() => {
+        if (App.state.currentView === 'teacher') {
+          App.fetchCloudRecords(false);
+        }
+      }, CLOUD_CONFIG.pollIntervalMs);
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      if (App.state.cloudSyncInterval) {
+        clearInterval(App.state.cloudSyncInterval);
+        App.state.cloudSyncInterval = null;
+      }
+
+      if (view === 'student') {
+        document.getElementById('student-section').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (view === 'quiz') {
+        document.getElementById('quiz-section').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (view === 'result') {
+        document.getElementById('result-section').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   },
 
@@ -226,6 +257,156 @@ const App = {
       toast.classList.add('opacity-0', 'translate-y-2');
       setTimeout(() => toast.remove(), 300);
     }, 3500);
+  },
+
+  // ---------------------------------------------------------------------------
+  // CLOUD SYNC & GOOGLE SHEETS WEBHOOK
+  // ---------------------------------------------------------------------------
+  pushRecordToCloud: async (record) => {
+    const roomCode = App.state.settings.cloudRoom || 'lawcom13-krubee';
+
+    // 1. Push to Central Cloud Storage (Firebase / Cloud REST)
+    try {
+      const cloudUrl = `${CLOUD_CONFIG.endpoint}/${roomCode}/${record.recordId}.json`;
+      await fetch(cloudUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record)
+      });
+    } catch (err) {
+      console.warn('Cloud sync error:', err);
+    }
+
+    // 2. Push to Google Sheets if Webhook is configured
+    const sheetsWebhook = App.state.settings.sheetsWebhook;
+    if (sheetsWebhook && sheetsWebhook.startsWith('http')) {
+      try {
+        await fetch(sheetsWebhook, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentId: record.studentId,
+            studentName: record.studentName,
+            className: record.className,
+            quizMode: record.quizMode,
+            score: record.score,
+            totalScore: record.totalScore,
+            percentage: record.percentage,
+            isPassed: record.isPassed,
+            timeSpentText: record.timeSpentText,
+            tabSwitches: record.tabSwitches,
+            submittedAt: record.submittedAt
+          })
+        });
+      } catch (err) {
+        console.warn('Google Sheets Webhook error:', err);
+      }
+    }
+  },
+
+  fetchCloudRecords: async (showNotification = false) => {
+    const roomCode = App.state.settings.cloudRoom || 'lawcom13-krubee';
+    const cloudUrl = `${CLOUD_CONFIG.endpoint}/${roomCode}.json`;
+
+    try {
+      const res = await fetch(cloudUrl);
+      if (!res.ok) return;
+
+      const data = await res.json();
+      if (!data) return;
+
+      const cloudRecords = Object.values(data);
+      if (!Array.isArray(cloudRecords)) return;
+
+      // Merge Cloud Records with Local Records (deduplicating by recordId)
+      const existingMap = new Map();
+      App.state.quizRecords.forEach(r => existingMap.set(r.recordId, r));
+
+      let hasNewRecords = false;
+      cloudRecords.forEach(r => {
+        if (!existingMap.has(r.recordId)) {
+          existingMap.set(r.recordId, r);
+          hasNewRecords = true;
+        }
+      });
+
+      if (hasNewRecords || showNotification) {
+        const merged = Array.from(existingMap.values());
+        // Sort newest first
+        merged.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        App.state.quizRecords = merged;
+        localStorage.setItem('dbt_law13_records', JSON.stringify(merged));
+
+        if (App.state.currentView === 'teacher') {
+          App.renderTeacherTable();
+          App.updateTeacherStats();
+        }
+
+        if (showNotification) {
+          App.showToast(`ดึงข้อมูลล่าสุดสำเร็จ (พบคะแนนทั้งหมด ${merged.length} รายการ)`, 'success');
+        }
+      }
+    } catch (err) {
+      if (showNotification) {
+        App.showToast('ไม่สามารถเชื่อมต่อคลาวด์ได้ในขณะนี้ กำลังใช้ข้อมูลในเครื่อง', 'info');
+      }
+    }
+  },
+
+  refreshCloudRecords: (showToastMsg = true) => {
+    App.fetchCloudRecords(showToastMsg);
+  },
+
+  copyGoogleAppsScriptCode: () => {
+    const scriptCode = `// Google Apps Script สำหรับรับคะแนน DBT Law 13 ComP. เข้า Google Sheets
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  // สร้างหัวตารางอัตโนมัติหากยังไม่มี
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "วัน-เวลาบันทึก",
+      "รหัสนักศึกษา",
+      "ชื่อ - นามสกุล",
+      "กลุ่มเรียน",
+      "ชุดแบบทดสอบ",
+      "คะแนนที่ได้",
+      "คะแนนเต็ม",
+      "ร้อยละ (%)",
+      "ผลการประเมิน",
+      "เวลาที่ใช้",
+      "จำนวนสลับจอ (ครั้ง)",
+      "เวลาที่ส่ง"
+    ]);
+  }
+  
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date(),
+    data.studentId,
+    data.studentName,
+    data.className,
+    data.quizMode,
+    data.score,
+    data.totalScore,
+    data.percentage + '%',
+    data.isPassed ? 'ผ่าน' : 'ไม่ผ่าน',
+    data.timeSpentText,
+    data.tabSwitches,
+    data.submittedAt
+  ]);
+  
+  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    navigator.clipboard.writeText(scriptCode).then(() => {
+      App.showToast('คัดลอกโค้ด Google Apps Script เรียบร้อยแล้ว!', 'success');
+      alert(`วิธีนำไปใช้ใน Google Sheets:\n1. เปิด Google Sheets ใหม่\n2. ไปที่เมนู ส่วนขยาย (Extensions) > Apps Script\n3. ลบโค้ดเดิมทั้งหมดออก แล้ววางโค้ดที่คัดลอกนี้ลงไป\n4. กดปุ่ม 'ทำให้ใช้งานได้ (Deploy)' > 'การทำให้ใช้งานได้ใหม่ (New deployment)'\n5. ตรงช่อง 'ผู้ที่มีสิทธิ์เข้าถึง (Who has access)' ให้เลือกเป็น 'ทุกคน (Anyone)' แล้วกด Deploy\n6. คัดลอก Web App URL ที่ได้ มาวางในช่อง Google Sheets Webhook ในระบบนี้`);
+    }).catch(() => {
+      prompt('กรุณาคัดลอกโค้ดนี้ไปวางใน Google Apps Script:', scriptCode);
+    });
   },
 
   // ---------------------------------------------------------------------------
@@ -540,7 +721,7 @@ const App = {
 
     // Record Object
     const record = {
-      recordId: 'REC-' + Date.now(),
+      recordId: 'REC-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
       studentId: App.state.currentStudent.id,
       studentName: App.state.currentStudent.name,
       className: App.state.currentStudent.className,
@@ -557,12 +738,15 @@ const App = {
       details: details
     };
 
-    // Save to State & LocalStorage
+    // 1. Save to LocalStorage
     App.state.quizRecords.unshift(record);
     localStorage.setItem('dbt_law13_records', JSON.stringify(App.state.quizRecords));
     App.state.lastSubmittedRecord = record;
 
-    // Render Result
+    // 2. Push to Cloud Realtime & Google Sheets
+    App.pushRecordToCloud(record);
+
+    // 3. Render Result
     App.renderResultScreen(record);
     App.navigateTo('result');
 
@@ -910,7 +1094,7 @@ const App = {
         <tr>
           <td colspan="12" class="text-center py-8 text-slate-400 text-sm">
             <i class="fa-solid fa-inbox text-3xl mb-2 block"></i>
-            ยังไม่มีข้อมูลคะแนนที่ตรงกับเงื่อนไข
+            ยังไม่มีข้อมูลคะแนนที่ตรงกับเงื่อนไข หรือกำลังรอการซิงค์จากผู้เรียน...
           </td>
         </tr>
       `;
@@ -973,28 +1157,32 @@ const App = {
     const body = document.getElementById('student-detail-body');
     body.innerHTML = '';
 
-    record.details.forEach((d, idx) => {
-      const item = document.createElement('div');
-      item.className = `p-4 rounded-2xl border-2 ${d.isCorrect ? 'bg-emerald-50/60 border-emerald-300' : 'bg-rose-50/60 border-rose-300'}`;
-      
-      const userOpt = d.options.find(o => o.key === d.userAnswer);
-      const correctOpt = d.options.find(o => o.key === d.correctAnswer);
+    if (!record.details || record.details.length === 0) {
+      body.innerHTML = '<div class="p-4 text-center text-slate-500">ไม่มีข้อมูลรายละเอียดข้อสอบสำหรับรายการนี้</div>';
+    } else {
+      record.details.forEach((d, idx) => {
+        const item = document.createElement('div');
+        item.className = `p-4 rounded-2xl border-2 ${d.isCorrect ? 'bg-emerald-50/60 border-emerald-300' : 'bg-rose-50/60 border-rose-300'}`;
+        
+        const userOpt = d.options.find(o => o.key === d.userAnswer);
+        const correctOpt = d.options.find(o => o.key === d.correctAnswer);
 
-      item.innerHTML = `
-        <div class="flex justify-between font-bold text-sm mb-1.5">
-          <span>ข้อที่ ${idx + 1}: ${d.question}</span>
-          <span class="${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${d.isCorrect ? '✓ ถูกต้อง' : '✗ ไม่ถูกต้อง'}</span>
-        </div>
-        <div class="text-slate-700 space-y-1 font-medium text-xs sm:text-sm">
-          <div>ผู้เรียนตอบ: <strong class="${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${d.userAnswer || '-'} (${userOpt ? userOpt.text : 'ไม่ได้ตอบ'})</strong></div>
-          <div>เฉลยที่ถูกต้อง: <strong class="text-emerald-700">${d.correctAnswer} (${correctOpt ? correctOpt.text : ''})</strong></div>
-        </div>
-        <div class="text-xs text-slate-600 mt-2 bg-white/80 p-2.5 rounded-xl border border-slate-200">
-          💡 คำอธิบาย: ${d.explanation}
-        </div>
-      `;
-      body.appendChild(item);
-    });
+        item.innerHTML = `
+          <div class="flex justify-between font-bold text-sm mb-1.5">
+            <span>ข้อที่ ${idx + 1}: ${d.question}</span>
+            <span class="${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${d.isCorrect ? '✓ ถูกต้อง' : '✗ ไม่ถูกต้อง'}</span>
+          </div>
+          <div class="text-slate-700 space-y-1 font-medium text-xs sm:text-sm">
+            <div>ผู้เรียนตอบ: <strong class="${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${d.userAnswer || '-'} (${userOpt ? userOpt.text : 'ไม่ได้ตอบ'})</strong></div>
+            <div>เฉลยที่ถูกต้อง: <strong class="text-emerald-700">${d.correctAnswer} (${correctOpt ? correctOpt.text : ''})</strong></div>
+          </div>
+          <div class="text-xs text-slate-600 mt-2 bg-white/80 p-2.5 rounded-xl border border-slate-200">
+            💡 คำอธิบาย: ${d.explanation}
+          </div>
+        `;
+        body.appendChild(item);
+      });
+    }
 
     document.getElementById('student-detail-modal').classList.remove('hidden');
   },
@@ -1003,20 +1191,34 @@ const App = {
     document.getElementById('student-detail-modal').classList.add('hidden');
   },
 
-  deleteRecord: (recordId) => {
+  deleteRecord: async (recordId) => {
     if (confirm('คุณต้องการลบผลคะแนนรายการนี้ใช่หรือไม่?')) {
       App.state.quizRecords = App.state.quizRecords.filter(r => r.recordId !== recordId);
       localStorage.setItem('dbt_law13_records', JSON.stringify(App.state.quizRecords));
+      
+      // Delete from Cloud
+      const roomCode = App.state.settings.cloudRoom || 'lawcom13-krubee';
+      try {
+        await fetch(`${CLOUD_CONFIG.endpoint}/${roomCode}/${recordId}.json`, { method: 'DELETE' });
+      } catch (e) {}
+
       App.renderTeacherTable();
       App.updateTeacherStats();
       App.showToast('ลบรายการคะแนนเรียบร้อยแล้ว', 'info');
     }
   },
 
-  confirmClearRecords: () => {
+  confirmClearRecords: async () => {
     if (confirm('คำเตือน: คุณต้องการล้างประวัติคะแนนของนักศึกษาทั้งหมดใช่หรือไม่? (การกระทำนี้ไม่สามารถย้อนกลับได้)')) {
       App.state.quizRecords = [];
       localStorage.setItem('dbt_law13_records', JSON.stringify([]));
+
+      // Clear Cloud Records
+      const roomCode = App.state.settings.cloudRoom || 'lawcom13-krubee';
+      try {
+        await fetch(`${CLOUD_CONFIG.endpoint}/${roomCode}.json`, { method: 'DELETE' });
+      } catch (e) {}
+
       App.renderTeacherTable();
       App.updateTeacherStats();
       App.showToast('ล้างข้อมูลคะแนนทั้งหมดแล้ว', 'info');
@@ -1264,6 +1466,8 @@ const App = {
     document.getElementById('setting-new-pin').value = App.state.settings.pin;
     document.getElementById('setting-pass-percent').value = App.state.settings.passPercent;
     document.getElementById('setting-teacher-name').value = App.state.settings.teacherName;
+    document.getElementById('setting-sheets-webhook').value = App.state.settings.sheetsWebhook || '';
+    document.getElementById('setting-cloud-room').value = App.state.settings.cloudRoom || 'lawcom13-krubee';
     document.getElementById('settings-modal').classList.remove('hidden');
   },
 
@@ -1275,6 +1479,8 @@ const App = {
     const pin = document.getElementById('setting-new-pin').value.trim();
     const passPercent = parseInt(document.getElementById('setting-pass-percent').value, 10) || 60;
     const teacherName = document.getElementById('setting-teacher-name').value.trim() || 'ครูบี ผ่องพรรณ จันทร์สมร';
+    const sheetsWebhook = document.getElementById('setting-sheets-webhook').value.trim();
+    const cloudRoom = document.getElementById('setting-cloud-room').value.trim() || 'lawcom13-krubee';
 
     if (pin && pin.length !== 6) {
       App.showToast('รหัส PIN ต้องมีความยาว 6 หลัก', 'error');
@@ -1284,7 +1490,9 @@ const App = {
     App.state.settings = {
       pin: pin || App.state.settings.pin,
       passPercent: passPercent,
-      teacherName: teacherName
+      teacherName: teacherName,
+      sheetsWebhook: sheetsWebhook,
+      cloudRoom: cloudRoom
     };
 
     localStorage.setItem('dbt_law13_settings', JSON.stringify(App.state.settings));

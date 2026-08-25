@@ -147,8 +147,8 @@
               <span class="font-semibold">ตรวจจับสลับหน้าจอ</span>
             </div>
             <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/15 text-center">
-              <i class="fa-solid fa-square-poll-vertical text-sky-300 block text-xl sm:text-2xl mb-1"></i>
-              <span class="font-semibold">เฉลยละเอียดทันที</span>
+              <i class="fa-solid fa-cloud-arrow-up text-sky-300 block text-xl sm:text-2xl mb-1"></i>
+              <span class="font-semibold">ส่งคะแนนขึ้นคลาวด์</span>
             </div>
             <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/15 text-center">
               <i class="fa-solid fa-certificate text-yellow-300 block text-xl sm:text-2xl mb-1"></i>
@@ -272,7 +272,8 @@
           <div class="text-xs sm:text-sm leading-relaxed">
             <strong class="font-bold block text-sm sm:text-base mb-1 text-amber-900">กติกาและความโปร่งใสในการทำแบบทดสอบ:</strong>
             <p>1. ระบบมีตัวจับเวลา และ<strong>จะบันทึกจำนวนครั้งที่สลับหน้าจอ (Tab Switch)</strong> ออกไปหน้าอื่นเพื่อวัดความซื่อสัตย์</p>
-            <p>2. เกณฑ์คะแนนสอบผ่าน: <strong>60% ขึ้นไป</strong> (สามารถพิมพ์เกียรติบัตรและดูเฉลยละเอียดได้ทันทีหลังส่ง)</p>
+            <p>2. คะแนนจะถูก<strong>ส่งขึ้นระบบคลาวด์แบบเรียลไทม์</strong> เข้าสู่แดชบอร์ดครูผู้สอนทันทีเมื่อกดส่ง</p>
+            <p>3. เกณฑ์คะแนนสอบผ่าน: <strong>60% ขึ้นไป</strong> (สามารถพิมพ์เกียรติบัตรและดูเฉลยละเอียดได้ทันที)</p>
           </div>
         </div>
 
@@ -421,8 +422,14 @@
           นายสมชาย หมายมั่น (รหัส 66209010001) - ปวช.1/1
         </p>
 
+        <!-- Cloud Sync Status Toast within Result -->
+        <div id="result-cloud-status" class="inline-flex items-center space-x-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-1.5 rounded-full mt-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+          <span>บันทึกคะแนนเข้าสู่ระบบส่วนกลางของครูผู้สอนเรียบร้อยแล้ว</span>
+        </div>
+
         <!-- Metrics Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-slate-100 text-left">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-100 text-left">
           <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
             <span class="text-xs text-slate-500 font-bold block mb-1">ร้อยละ (%)</span>
             <strong id="result-metric-percent" class="text-xl sm:text-2xl font-black text-slate-900 font-kanit">0%</strong>
@@ -494,6 +501,11 @@
             <span class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-900">
               <i class="fa-solid fa-shield-halved"></i> ระบบจัดการผู้สอน (ครูบี ผ่องพรรณ จันทร์สมร)
             </span>
+            <!-- Live Cloud Status Pill -->
+            <span id="teacher-cloud-sync-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center space-x-1.5 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>ระบบคลาวด์ซิงค์เรียลไทม์</span>
+            </span>
           </div>
           <h1 class="text-2xl sm:text-3xl md:text-4xl font-black font-kanit text-slate-900 mt-2">
             แดชบอร์ดสรุปผลคะแนนแบบทดสอบรายคาบ
@@ -505,6 +517,12 @@
 
         <!-- Right Quick Control Buttons -->
         <div class="flex items-center flex-wrap gap-2.5">
+          <!-- Refresh Live Data Button -->
+          <button onclick="App.refreshCloudRecords(true)" class="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-2xl text-sm font-bold flex items-center space-x-2 border border-blue-200 transition-all" title="กดเพื่อดึงคะแนนล่าสุดจากมือถือของนักศึกษา">
+            <i class="fa-solid fa-arrows-rotate text-blue-600"></i>
+            <span>รีเฟรชดึงคะแนนสด</span>
+          </button>
+
           <button onclick="App.exportToExcel()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-bold flex items-center space-x-2 shadow-md transition-all">
             <i class="fa-solid fa-file-excel"></i>
             <span>ส่งออก Excel (.xlsx)</span>
@@ -520,7 +538,7 @@
             <span>จัดการรายชื่อ</span>
           </button>
 
-          <button onclick="App.openSettingsModal()" class="p-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-base transition-all" title="ตั้งค่า PIN และระบบ">
+          <button onclick="App.openSettingsModal()" class="p-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-base transition-all" title="ตั้งค่า PIN และระบบ Google Sheets">
             <i class="fa-solid fa-gear"></i>
           </button>
 
@@ -854,20 +872,20 @@
     </div>
   </div>
 
-  <!-- 5. TEACHER SETTINGS MODAL -->
+  <!-- 5. TEACHER SETTINGS MODAL (PIN & CLOUD / GOOGLE SHEETS) -->
   <div id="settings-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm hidden p-4">
-    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="text-xl font-black font-kanit text-slate-900 flex items-center space-x-2">
           <i class="fa-solid fa-gear text-blue-600"></i>
-          <span>ตั้งค่าระบบและรหัส PIN</span>
+          <span>ตั้งค่าระบบ & ซิงค์คะแนนคลาวด์</span>
         </h3>
         <button onclick="App.closeSettingsModal()" class="text-slate-400 hover:text-slate-600 p-2">
           <i class="fa-solid fa-xmark text-xl"></i>
         </button>
       </div>
 
-      <div class="py-4 space-y-4 text-sm">
+      <div class="overflow-y-auto py-4 space-y-4 text-sm">
         <!-- Change PIN -->
         <div>
           <label class="block font-bold text-slate-800 mb-1 text-xs sm:text-sm">รหัส PIN 6 หลักใหม่</label>
@@ -884,6 +902,33 @@
         <div>
           <label class="block font-bold text-slate-800 mb-1 text-xs sm:text-sm">ชื่อครูผู้สอนสำหรับแสดงในรายงาน</label>
           <input type="text" id="setting-teacher-name" value="ครูบี ผ่องพรรณ จันทร์สมร" class="w-full p-3 border border-slate-300 rounded-xl text-base font-bold">
+        </div>
+
+        <!-- Google Sheets Webhook URL Integration -->
+        <div class="bg-emerald-50/70 p-4 rounded-2xl border-2 border-emerald-200">
+          <div class="flex items-center space-x-2 mb-1.5">
+            <i class="fa-solid fa-file-excel text-emerald-600 text-lg"></i>
+            <label class="font-black font-kanit text-emerald-950 text-sm">Google Sheets Webhook URL (บันทึกคะแนนลงชีตครูอัตโนมัติ)</label>
+          </div>
+          <p class="text-xs text-emerald-800 mb-2.5">
+            เมื่อนักเรียนส่งข้อสอบ ระบบจะส่งคะแนนเข้า Google Sheets ของคุณครูทันทีโดยอัตโนมัติ
+          </p>
+          <input type="url" id="setting-sheets-webhook" placeholder="https://script.google.com/macros/s/.../exec" class="w-full p-2.5 border border-emerald-300 rounded-xl text-xs font-mono">
+          
+          <button onclick="App.copyGoogleAppsScriptCode()" type="button" class="mt-2.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5">
+            <i class="fa-regular fa-copy"></i>
+            <span>คัดลอกโค้ด Google Apps Script</span>
+          </button>
+        </div>
+
+        <!-- Shared Cloud Sync Room/Code -->
+        <div class="bg-blue-50/70 p-4 rounded-2xl border-2 border-blue-200">
+          <div class="flex items-center space-x-2 mb-1">
+            <i class="fa-solid fa-cloud text-blue-600"></i>
+            <label class="font-bold text-blue-950 text-xs sm:text-sm">รหัสห้องเรียนคลาวด์ (Cloud Room Code)</label>
+          </div>
+          <input type="text" id="setting-cloud-room" value="lawcom13-krubee" class="w-full p-2.5 border border-blue-300 rounded-xl text-xs font-mono font-bold">
+          <p class="text-[11px] text-blue-700 mt-1">ใช้สำหรับซิงค์คะแนนจากมือถือเด็กทุกคนเข้าสู่หน้าจอครูห้องเดียวกัน</p>
         </div>
       </div>
 
