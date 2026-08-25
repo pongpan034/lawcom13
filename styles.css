@@ -1,0 +1,268 @@
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
+:root {
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --bg-main: #f8fafc;
+  --text-main: #0f172a;
+  --font-base-size: 16px;
+}
+
+/* Dynamic Font Scaling Modes */
+body {
+  font-family: 'Prompt', 'Kanit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-size: var(--font-base-size);
+  transition: font-size 0.2s ease, background-color 0.3s ease;
+}
+
+/* TV & Projector Large Display Mode */
+body.tv-projector-mode {
+  --font-base-size: 22px;
+  background-color: #f1f5f9;
+}
+
+body.tv-projector-mode #quiz-question-text {
+  font-size: 2.25rem !important;
+  line-height: 1.4 !important;
+}
+
+body.tv-projector-mode .option-card {
+  padding: 1.5rem !important;
+  font-size: 1.4rem !important;
+  border-width: 3px !important;
+}
+
+body.tv-projector-mode .option-badge {
+  width: 3rem !important;
+  height: 3rem !important;
+  font-size: 1.5rem !important;
+}
+
+body.tv-projector-mode .tv-scale-up {
+  transform: scale(1.15);
+  transform-origin: center;
+}
+
+/* Extra Large Text Mode */
+body.font-size-large {
+  --font-base-size: 19px;
+}
+
+body.font-size-xlarge {
+  --font-base-size: 23px;
+}
+
+.font-sarabun {
+  font-family: 'Sarabun', sans-serif;
+}
+
+.font-kanit {
+  font-family: 'Kanit', sans-serif;
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+/* Gradients */
+.gradient-hero {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 40%, #0d9488 100%);
+}
+
+.gradient-navbar {
+  background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
+}
+
+/* Quiz Option Card Animation & States */
+.option-card {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2.5px solid #e2e8f0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.option-card:hover {
+  transform: translateY(-2px);
+  border-color: #3b82f6;
+  background-color: #f8faff;
+  box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.18);
+}
+
+.option-card.selected {
+  border-color: #2563eb !important;
+  background-color: #eff6ff !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25) !important;
+}
+
+.option-card.selected .option-badge {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4);
+}
+
+/* Mobile & Touch Optimizations */
+@media (max-width: 640px) {
+  .option-card {
+    padding: 1rem 0.85rem !important;
+  }
+  .option-badge {
+    width: 2.4rem !important;
+    height: 2.4rem !important;
+    font-size: 1.1rem !important;
+  }
+}
+
+/* Keypad Button */
+.keypad-btn {
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.keypad-btn:active {
+  transform: scale(0.92);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Animated Ring */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+  50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+}
+
+.pulse-danger {
+  animation: pulse-glow 1.8s infinite;
+}
+
+/* ==========================================================================
+   PRINT STYLES FOR OFFICIAL ACADEMIC REPORT (A4 FORMAT)
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt !important;
+    font-family: 'Sarabun', 'TH Sarabun New', sans-serif !important;
+  }
+
+  .no-print,
+  #app-header,
+  #student-section,
+  #quiz-section,
+  #result-section,
+  #teacher-dashboard-section,
+  #teacher-auth-modal,
+  #anti-cheat-modal,
+  #infographic-modal,
+  #roster-modal,
+  #settings-modal,
+  #student-detail-modal,
+  #toast-container,
+  button,
+  .btn,
+  .print-hide {
+    display: none !important;
+  }
+
+  #print-report-container {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 11pt !important;
+    margin-top: 10px !important;
+  }
+
+  table, th, td {
+    border: 1px solid #222222 !important;
+  }
+
+  th {
+    background-color: #f1f5f9 !important;
+    color: #000000 !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    padding: 6px 4px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  td {
+    padding: 5px 6px !important;
+    color: #000000 !important;
+  }
+
+  .print-header-title {
+    font-size: 17pt !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    margin-bottom: 3px !important;
+  }
+
+  .print-subtitle {
+    font-size: 13pt !important;
+    text-align: center !important;
+    margin-bottom: 12px !important;
+  }
+
+  .print-meta-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    font-size: 11pt !important;
+    margin-bottom: 10px !important;
+    line-height: 1.5 !important;
+  }
+
+  .print-summary-box {
+    border: 1px solid #333333 !important;
+    padding: 8px 12px !important;
+    margin-top: 12px !important;
+    background-color: #fafafa !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-signature-section {
+    display: flex !important;
+    justify-content: space-between !important;
+    margin-top: 25px !important;
+    page-break-inside: avoid;
+  }
+
+  .signature-box {
+    width: 45% !important;
+    text-align: center !important;
+    font-size: 11pt !important;
+  }
+}

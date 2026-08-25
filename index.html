@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>DBT Law 13 ComP. - แบบทดสอบ 13 ข้อ พ.ร.บ.คอมพิวเตอร์ | ครูบี ผ่องพรรณ จันทร์สมร</title>
+  
+  <!-- Meta tags for SEO & Social -->
+  <meta name="description" content="ระบบแบบทดสอบออนไลน์ เรื่อง 13 ข้อ พ.ร.บ.คอมพิวเตอร์ พัฒนาโดย ครูบี ผ่องพรรณ จันทร์สมร ตัวใหญ่อ่านง่ายบนทีวี โปรเจกเตอร์ และมือถือ พร้อมระบบจับเวลา ตรวจจับสลับจอ และรายงานคะแนน">
+  <meta name="author" content="ครูบี ผ่องพรรณ จันทร์สมร">
+  <meta name="theme-color" content="#1e3a8a">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- SheetJS (XLSX Export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+
+  <!-- ========================================================================= -->
+  <!-- TOP NAVBAR & HEADER -->
+  <!-- ========================================================================= -->
+  <header id="app-header" class="gradient-navbar text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        
+        <!-- Logo & Title -->
+        <div class="flex items-center space-x-3 cursor-pointer select-none" onclick="App.navigateTo('student')">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-blue-500/30 border border-blue-300/40 flex items-center justify-center shadow-inner text-amber-300 text-xl sm:text-2xl shrink-0">
+            <i class="fa-solid fa-scale-balanced"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-lg sm:text-2xl md:text-3xl font-black font-kanit tracking-wide text-white">DBT Law 13 ComP.</span>
+              <span class="bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider hidden md:inline-block shadow-sm">พ.ร.บ.คอมฯ 60</span>
+            </div>
+            <p class="text-xs sm:text-sm text-blue-200 flex items-center space-x-1.5 font-medium">
+              <i class="fa-solid fa-chalkboard-user text-amber-300"></i>
+              <span>พัฒนาโดย <strong class="text-white font-bold">ครูบี ผ่องพรรณ จันทร์สมร</strong></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Nav & TV/Projector Mode Controls -->
+        <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+          
+          <!-- Font Size Adjuster Controls (A- / A+) -->
+          <div class="hidden sm:flex items-center bg-white/15 rounded-xl p-1 border border-white/20">
+            <button onclick="App.adjustFontSize(-1)" class="px-2 py-1 text-xs text-white/80 hover:text-white font-bold hover:bg-white/20 rounded-lg transition-all" title="ลดขนาดตัวอักษร">
+              A-
+            </button>
+            <button onclick="App.resetFontSize()" class="px-2 py-1 text-xs text-amber-300 font-bold hover:bg-white/20 rounded-lg transition-all" title="ขนาดปกติ">
+              A
+            </button>
+            <button onclick="App.adjustFontSize(1)" class="px-2 py-1 text-sm text-white hover:text-white font-bold hover:bg-white/20 rounded-lg transition-all" title="เพิ่มขนาดตัวอักษร">
+              A+
+            </button>
+          </div>
+
+          <!-- TV / Projector Mode Toggle Button -->
+          <button id="btn-tv-mode" onclick="App.toggleTVMode()" class="px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl transition-all flex items-center space-x-1.5 backdrop-blur-sm text-white" title="เปิดโหมดจอใหญ่สำหรับโปรเจกเตอร์หรือสมาร์ตทีวี">
+            <i class="fa-solid fa-tv text-amber-300"></i>
+            <span class="hidden md:inline">โหมดจอใหญ่/ทีวี</span>
+          </button>
+
+          <!-- Button: 13 Law Infographic / Summary -->
+          <button onclick="App.openInfographicModal()" class="px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl transition-all flex items-center space-x-1.5 backdrop-blur-sm text-white">
+            <i class="fa-solid fa-book-open text-amber-300"></i>
+            <span class="hidden sm:inline">คู่มือ</span> 13 ข้อสรุป
+          </button>
+
+          <!-- Button: Teacher Login (PIN) -->
+          <button id="btn-header-teacher" onclick="App.openTeacherAuth()" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center space-x-1.5 font-kanit">
+            <i class="fa-solid fa-lock"></i>
+            <span class="hidden sm:inline">หน้าสำหรับ</span>ครูผู้สอน
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN CONTENT CONTAINER -->
+  <!-- ========================================================================= -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- SECTION 1: STUDENT REGISTRATION / HOME SCREEN -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="student-section" class="max-w-4xl mx-auto space-y-6">
+      
+      <!-- Hero Welcome Banner -->
+      <div class="gradient-hero rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute -right-8 -bottom-8 opacity-15 pointer-events-none text-[160px] sm:text-[220px] text-white">
+          <i class="fa-solid fa-laptop-code"></i>
+        </div>
+
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white/20 backdrop-blur-md text-amber-300 mb-3 shadow-inner">
+            <i class="fa-solid fa-shield-halved"></i> รายวิชาเทคโนโลยีธุรกิจดิจิทัล (DBT)
+          </span>
+          <h1 class="text-2xl sm:text-4xl md:text-5xl font-black font-kanit leading-tight mb-3">
+            แบบทดสอบ 13 ข้อต้องรู้<br><span class="text-amber-300">พ.ร.บ.คอมพิวเตอร์ 2560</span>
+          </h1>
+          <p class="text-blue-100 text-sm sm:text-lg leading-relaxed mb-6 font-normal">
+            ทดสอบความรู้และสถานการณ์จริง เรื่องไหนทำได้ เรื่องไหนสุ่มเสี่ยงผิดกฎหมาย พร้อมระบบจับเวลาและตรวจจับการสลับหน้าจอ (Anti-cheat)
+          </p>
+
+          <!-- Feature Highlights Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-2 text-xs sm:text-sm">
+            <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/15 text-center">
+              <i class="fa-solid fa-clock text-amber-300 block text-xl sm:text-2xl mb-1"></i>
+              <span class="font-semibold">จับเวลาเรียลไทม์</span>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/15 text-center">
+              <i class="fa-solid fa-shield-check text-emerald-300 block text-xl sm:text-2xl mb-1"></i>
+              <span class="font-semibold">ตรวจจับสลับหน้าจอ</span>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/15 text-center">
+              <i class="fa-solid fa-square-poll-vertical text-sky-300 block text-xl sm:text-2xl mb-1"></i>
+              <span class="font-semibold">เฉลยละเอียดทันที</span>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/15 text-center">
+              <i class="fa-solid fa-certificate text-yellow-300 block text-xl sm:text-2xl mb-1"></i>
+              <span class="font-semibold">เกียรติบัตรผลสอบ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Input Form Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-9 shadow-sm border border-slate-200 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h2 class="text-xl sm:text-2xl font-black font-kanit text-slate-800 flex items-center space-x-2.5">
+            <i class="fa-solid fa-user-graduate text-blue-600"></i>
+            <span>ข้อมูลผู้เข้าสอบ (ไม่ต้องจำรหัสผ่าน)</span>
+          </h2>
+          <span class="text-xs sm:text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full font-medium">
+            เกณฑ์ผ่าน 60%
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Room/Class Selector -->
+          <div>
+            <label class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">
+              <i class="fa-solid fa-users text-blue-600 mr-1.5"></i> 1. เลือกระดับชั้น / กลุ่มเรียน
+            </label>
+            <select id="student-class-select" onchange="App.onClassSelected()" class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-3 sm:py-3.5 text-base sm:text-lg text-slate-800 font-medium focus:ring-4 focus:ring-blue-100 focus:border-blue-600 transition-all cursor-pointer">
+              <option value="ปวช.1/1">ปวช.1/1 เทคโนโลยีธุรกิจดิจิทัล</option>
+              <option value="ปวช.2/1">ปวช.2/1 เทคโนโลยีธุรกิจดิจิทัล</option>
+              <option value="ปวช.3/1">ปวช.3/1 เทคโนโลยีธุรกิจดิจิทัล</option>
+              <option value="ปวส.1/1">ปวส.1/1 เทคโนโลยีธุรกิจดิจิทัล</option>
+              <option value="ปวส.2/1">ปวส.2/1 เทคโนโลยีธุรกิจดิจิทัล</option>
+              <option value="other">-- ระบุกลุ่มเรียนอื่น / ทั่วไป --</option>
+            </select>
+          </div>
+
+          <!-- Quick Select from Roster or Custom Type -->
+          <div>
+            <label class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5 flex justify-between items-center">
+              <span><i class="fa-solid fa-list-check text-blue-600 mr-1.5"></i> 2. เลือกชื่อจากบัญชีห้อง</span>
+              <button onclick="App.toggleManualInput()" type="button" class="text-xs sm:text-sm text-blue-600 hover:text-blue-800 font-bold underline">
+                <i class="fa-solid fa-pen-to-square"></i> พิมพ์ระบุเอง
+              </button>
+            </label>
+            <select id="student-roster-select" onchange="App.onRosterStudentSelected()" class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-3 sm:py-3.5 text-base sm:text-lg text-slate-800 font-medium focus:ring-4 focus:ring-blue-100 focus:border-blue-600 transition-all cursor-pointer">
+              <option value="">-- กรุณาเลือกชื่อ-นามสกุล และรหัส --</option>
+            </select>
+          </div>
+
+          <!-- Student ID Input -->
+          <div>
+            <label class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">
+              <i class="fa-solid fa-id-card text-blue-600 mr-1.5"></i> รหัสนักศึกษา <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="student-id-input" placeholder="เช่น 66209010001" class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-3 sm:py-3.5 text-base sm:text-lg font-mono font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 focus:border-blue-600 transition-all">
+          </div>
+
+          <!-- Full Name Input -->
+          <div>
+            <label class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">
+              <i class="fa-solid fa-signature text-blue-600 mr-1.5"></i> ชื่อ - นามสกุล <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="student-name-input" placeholder="เช่น นายสมชาย หมายมั่น" class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-3 sm:py-3.5 text-base sm:text-lg font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 focus:border-blue-600 transition-all">
+          </div>
+        </div>
+
+        <!-- Quiz Mode Selection -->
+        <div class="pt-4 border-t border-slate-100">
+          <label class="block text-base sm:text-lg font-black font-kanit text-slate-800 mb-3">
+            <i class="fa-solid fa-layer-group text-blue-600 mr-1.5"></i> เลือกชุดแบบทดสอบ
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            
+            <!-- Mode 1: Part 1 (10 Items) -->
+            <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all border-blue-600 bg-blue-50/70 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:ring-4 has-[:checked]:ring-blue-100">
+              <input type="radio" name="quiz-mode" value="part1" checked class="sr-only" onchange="App.onModeChanged(this.value)">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-bold text-base text-slate-900">ชุดที่ 1: ความรู้ทั่วไป</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-bold">10 ข้อ</span>
+              </div>
+              <span class="text-xs text-slate-600 leading-relaxed">ข้อ 1 - 10 ความรู้หลักตามมาตรา พ.ร.บ.</span>
+            </label>
+
+            <!-- Mode 2: Part 2 (10 Items) -->
+            <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 hover:border-slate-300 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:ring-4 has-[:checked]:ring-blue-100">
+              <input type="radio" name="quiz-mode" value="part2" class="sr-only" onchange="App.onModeChanged(this.value)">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-bold text-base text-slate-900">ชุดที่ 2: สถานการณ์</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-600 text-white font-bold">10 ข้อ</span>
+              </div>
+              <span class="text-xs text-slate-600 leading-relaxed">ข้อ 11 - 20 วิเคราะห์กรณีตัวอย่าง</span>
+            </label>
+
+            <!-- Mode 3: Random 10 Items -->
+            <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 hover:border-slate-300 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:ring-4 has-[:checked]:ring-blue-100">
+              <input type="radio" name="quiz-mode" value="random10" class="sr-only" onchange="App.onModeChanged(this.value)">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-bold text-base text-slate-900">🎲 สุ่มข้อสอบ 10 ข้อ</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold">10 ข้อ</span>
+              </div>
+              <span class="text-xs text-slate-600 leading-relaxed">สุ่มคละจากทั้ง 20 ข้อ</span>
+            </label>
+
+            <!-- Mode 4: Full 20 Items -->
+            <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 hover:border-slate-300 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:ring-4 has-[:checked]:ring-blue-100">
+              <input type="radio" name="quiz-mode" value="full20" class="sr-only" onchange="App.onModeChanged(this.value)">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-bold text-base text-slate-900">🏆 ทำครบ 20 ข้อ</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold">20 ข้อ</span>
+              </div>
+              <span class="text-xs text-slate-600 leading-relaxed">ทดสอบครบถ้วนทั้ง 2 ตอน</span>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- Rules & Anti-Cheat Notice -->
+        <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 text-amber-950 flex items-start space-x-3.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 text-2xl mt-0.5 shrink-0"></i>
+          <div class="text-xs sm:text-sm leading-relaxed">
+            <strong class="font-bold block text-sm sm:text-base mb-1 text-amber-900">กติกาและความโปร่งใสในการทำแบบทดสอบ:</strong>
+            <p>1. ระบบมีตัวจับเวลา และ<strong>จะบันทึกจำนวนครั้งที่สลับหน้าจอ (Tab Switch)</strong> ออกไปหน้าอื่นเพื่อวัดความซื่อสัตย์</p>
+            <p>2. เกณฑ์คะแนนสอบผ่าน: <strong>60% ขึ้นไป</strong> (สามารถพิมพ์เกียรติบัตรและดูเฉลยละเอียดได้ทันทีหลังส่ง)</p>
+          </div>
+        </div>
+
+        <!-- Start Quiz Button (Large Thumb-Friendly) -->
+        <div class="pt-2">
+          <button onclick="App.startQuiz()" class="w-full py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white font-kanit font-black text-xl sm:text-2xl shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-0.5 active:scale-[0.99] flex items-center justify-center space-x-3">
+            <span>เริ่มทำแบบทดสอบ</span>
+            <i class="fa-solid fa-arrow-right text-xl sm:text-2xl"></i>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- SECTION 2: QUIZ TAKING INTERFACE (SHOW QUESTIONS ONE BY ONE) -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="quiz-section" class="max-w-4xl mx-auto space-y-5 hidden">
+      
+      <!-- Top Sticky Quiz Status Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <!-- Student Info Pill -->
+        <div class="flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg shrink-0">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div>
+            <div id="quiz-student-name" class="font-black font-kanit text-slate-900 text-base sm:text-lg leading-tight">ชื่อผู้เรียน</div>
+            <div class="text-xs sm:text-sm text-slate-500 font-medium flex items-center space-x-2">
+              <span id="quiz-student-id" class="font-mono">รหัส</span>
+              <span>•</span>
+              <span id="quiz-mode-label" class="text-blue-600 font-bold">ชุดที่ 1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Anti-Cheat Status & Timers -->
+        <div class="flex items-center space-x-2 sm:space-x-3 text-xs sm:text-sm">
+          <!-- Anti-cheat badge -->
+          <div id="quiz-anticheat-badge" class="px-3 sm:px-4 py-2 rounded-xl bg-emerald-50 text-emerald-800 border-2 border-emerald-300 flex items-center space-x-1.5 font-bold">
+            <i class="fa-solid fa-shield-halved text-base"></i>
+            <span>สลับจอ: <strong id="quiz-tab-switches" class="text-base sm:text-lg">0</strong> ครั้ง</span>
+          </div>
+
+          <!-- Total Timer -->
+          <div class="px-3 sm:px-4 py-2 rounded-xl bg-slate-100 text-slate-800 border-2 border-slate-300 flex items-center space-x-1.5 font-mono font-black text-sm sm:text-base">
+            <i class="fa-regular fa-clock text-blue-600 text-base"></i>
+            <span id="quiz-timer-display">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Progress Bar -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-slate-700">
+          <span id="quiz-progress-text">ข้อที่ 1 จาก 10</span>
+          <span id="quiz-progress-percent" class="text-blue-600">10%</span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-3 sm:h-3.5 overflow-hidden shadow-inner">
+          <div id="quiz-progress-bar" class="bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 h-3 sm:h-3.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Main Question Card (High Readability for TV / Mobile) -->
+      <div class="bg-white rounded-3xl p-5 sm:p-9 shadow-lg border border-slate-200 space-y-6">
+        
+        <!-- Question Header -->
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-2">
+            <span id="quiz-part-tag" class="inline-block px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-blue-100 text-blue-900">
+              ตอนที่ 1: ความรู้ทั่วไปตาม พ.ร.บ.คอมพิวเตอร์
+            </span>
+            <h2 id="quiz-question-text" class="text-xl sm:text-2xl md:text-3xl font-black font-kanit text-slate-900 leading-snug">
+              โจทย์คำถาม...
+            </h2>
+          </div>
+          <span id="quiz-qnum-badge" class="shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-kanit font-black text-xl sm:text-2xl flex items-center justify-center shadow-md">
+            1
+          </span>
+        </div>
+
+        <!-- Options Container (Large Bold Buttons) -->
+        <div id="quiz-options-container" class="grid grid-cols-1 gap-3.5 sm:gap-4 pt-2">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- Navigation Action Buttons -->
+        <div class="flex items-center justify-between pt-6 border-t border-slate-100">
+          <button id="btn-prev-question" onclick="App.prevQuestion()" class="px-4 sm:px-6 py-3 rounded-2xl border-2 border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-sm sm:text-base flex items-center space-x-2 transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-chevron-left"></i>
+            <span>ข้อก่อนหน้า</span>
+          </button>
+
+          <div class="flex items-center space-x-2 sm:space-x-3">
+            <button id="btn-next-question" onclick="App.nextQuestion()" class="px-6 sm:px-8 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base flex items-center space-x-2 shadow-lg hover:shadow-xl transition-all active:scale-95">
+              <span>ข้อถัดไป</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button id="btn-submit-quiz" onclick="App.confirmSubmitQuiz()" class="px-6 sm:px-8 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-kanit font-black text-sm sm:text-base flex items-center space-x-2 shadow-lg hover:shadow-xl transition-all active:scale-95 hidden animate-pulse">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>ส่งคำตอบ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Palette / Quick Navigation -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <div class="text-xs sm:text-sm font-bold text-slate-600 mb-3 flex items-center justify-between">
+          <span><i class="fa-solid fa-grid-2 text-blue-600 mr-1.5"></i> แผงเลือกข้อสอบ</span>
+          <span class="flex items-center space-x-3 text-xs">
+            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-600 mr-1"></span> ตอบแล้ว</span>
+            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-slate-200 mr-1"></span> ยังไม่ตอบ</span>
+          </span>
+        </div>
+        <div id="quiz-palette" class="flex flex-wrap gap-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- SECTION 3: RESULT & CERTIFICATE SCREEN -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="result-section" class="max-w-4xl mx-auto space-y-6 hidden">
+      
+      <!-- Result Hero Card -->
+      <div id="result-card-header" class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200 text-center relative overflow-hidden">
+        
+        <!-- Score Circle -->
+        <div class="relative inline-block my-4">
+          <div id="result-score-circle" class="w-36 h-36 sm:w-44 sm:h-44 rounded-full border-8 border-blue-600 flex flex-col items-center justify-center bg-blue-50 mx-auto shadow-inner">
+            <span id="result-score-number" class="text-5xl sm:text-6xl font-black font-kanit text-blue-700 leading-none">0</span>
+            <span id="result-total-number" class="text-xs sm:text-sm font-bold text-slate-500 mt-1">เต็ม 10 คะแนน</span>
+          </div>
+          <div id="result-status-badge" class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 px-5 py-1.5 rounded-full text-xs sm:text-sm font-black font-kanit uppercase shadow-lg bg-emerald-500 text-white whitespace-nowrap">
+            ผ่านการประเมิน (PASSED)
+          </div>
+        </div>
+
+        <h2 id="result-greeting-text" class="text-2xl sm:text-4xl font-black font-kanit text-slate-900 mt-4 mb-1">
+          ยอดเยี่ยมมาก!
+        </h2>
+        <p id="result-student-summary" class="text-slate-600 text-sm sm:text-lg font-medium">
+          นายสมชาย หมายมั่น (รหัส 66209010001) - ปวช.1/1
+        </p>
+
+        <!-- Metrics Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-slate-100 text-left">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <span class="text-xs text-slate-500 font-bold block mb-1">ร้อยละ (%)</span>
+            <strong id="result-metric-percent" class="text-xl sm:text-2xl font-black text-slate-900 font-kanit">0%</strong>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <span class="text-xs text-slate-500 font-bold block mb-1">เวลาที่ใช้รวม</span>
+            <strong id="result-metric-time" class="text-xl sm:text-2xl font-black text-slate-900 font-kanit">00:00 น.</strong>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <span class="text-xs text-slate-500 font-bold block mb-1">สลับหน้าจอ (Anti-cheat)</span>
+            <strong id="result-metric-switches" class="text-xl sm:text-2xl font-black text-slate-900 font-kanit">0 ครั้ง</strong>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <span class="text-xs text-slate-500 font-bold block mb-1">ระดับผลการเรียน</span>
+            <strong id="result-metric-grade" class="text-xl sm:text-2xl font-black text-emerald-600 font-kanit">ดีเยี่ยม</strong>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-8">
+          <button onclick="App.toggleReviewAnswers()" class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base flex items-center space-x-2 shadow-md transition-all">
+            <i class="fa-solid fa-list-check"></i>
+            <span>ตรวจคำตอบและเฉลยละเอียด</span>
+          </button>
+          <button onclick="App.printCertificate()" class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm sm:text-base flex items-center space-x-2 shadow-md transition-all">
+            <i class="fa-solid fa-print"></i>
+            <span>พิมพ์เกียรติบัตร / สรุปผล</span>
+          </button>
+          <button onclick="App.openInfographicModal()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base flex items-center space-x-2 transition-all">
+            <i class="fa-solid fa-book-bookmark text-blue-600"></i>
+            <span>ทบทวน 13 ข้อกฎหมาย</span>
+          </button>
+          <button onclick="App.navigateTo('student')" class="px-5 py-3 rounded-2xl border-2 border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm sm:text-base flex items-center space-x-2 transition-all">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>ทำข้อสอบชุดอื่น</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Detailed Question Review Container (Collapsible) -->
+      <div id="result-review-container" class="bg-white rounded-3xl p-6 sm:p-9 shadow-sm border border-slate-200 space-y-6 hidden">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+          <h3 class="text-xl sm:text-2xl font-black font-kanit text-slate-900 flex items-center space-x-2">
+            <i class="fa-solid fa-circle-info text-blue-600"></i>
+            <span>เฉลยละเอียดและคำอธิบายตาม พ.ร.บ.คอมพิวเตอร์</span>
+          </h3>
+          <button onclick="App.toggleReviewAnswers()" class="text-slate-400 hover:text-slate-600 p-2">
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+
+        <div id="result-review-list" class="space-y-6">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- SECTION 4: TEACHER DASHBOARD -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="teacher-dashboard-section" class="space-y-6 hidden">
+      
+      <!-- Teacher Dashboard Header & Title -->
+      <div id="teacher-dashboard-nav" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-900">
+              <i class="fa-solid fa-shield-halved"></i> ระบบจัดการผู้สอน (ครูบี ผ่องพรรณ จันทร์สมร)
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-black font-kanit text-slate-900 mt-2">
+            แดชบอร์ดสรุปผลคะแนนแบบทดสอบรายคาบ
+          </h1>
+          <p class="text-sm sm:text-base text-slate-500">
+            วิชาเทคโนโลยีธุรกิจดิจิทัล • เรื่อง 13 ข้อต้องรู้ พ.ร.บ.คอมพิวเตอร์ 2560
+          </p>
+        </div>
+
+        <!-- Right Quick Control Buttons -->
+        <div class="flex items-center flex-wrap gap-2.5">
+          <button onclick="App.exportToExcel()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-bold flex items-center space-x-2 shadow-md transition-all">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>ส่งออก Excel (.xlsx)</span>
+          </button>
+
+          <button onclick="App.printReport()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-sm font-bold flex items-center space-x-2 shadow-md transition-all">
+            <i class="fa-solid fa-print"></i>
+            <span>สั่งพิมพ์รายงานคะแนน</span>
+          </button>
+
+          <button onclick="App.openRosterManager()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-bold flex items-center space-x-2 shadow-md transition-all">
+            <i class="fa-solid fa-users-gear"></i>
+            <span>จัดการรายชื่อ</span>
+          </button>
+
+          <button onclick="App.openSettingsModal()" class="p-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-base transition-all" title="ตั้งค่า PIN และระบบ">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+
+          <button onclick="App.logoutTeacher()" class="p-3 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-2xl text-base transition-all" title="ออกจากระบบครู">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overview Stats Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
+        <!-- Total -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs sm:text-sm font-bold">ส่งคำตอบทั้งหมด</span>
+            <i class="fa-solid fa-users text-blue-500 text-lg"></i>
+          </div>
+          <div id="stat-total-submissions" class="text-2xl sm:text-3xl font-black font-kanit text-slate-900">0</div>
+          <span class="text-xs text-slate-400">คน/ครั้ง</span>
+        </div>
+
+        <!-- Pass Rate -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs sm:text-sm font-bold">สอบผ่าน (>=60%)</span>
+            <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+          </div>
+          <div id="stat-pass-count" class="text-2xl sm:text-3xl font-black font-kanit text-emerald-600">0</div>
+          <span id="stat-pass-rate" class="text-xs sm:text-sm text-emerald-600 font-bold">0% ผ่าน</span>
+        </div>
+
+        <!-- Fail Rate -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs sm:text-sm font-bold">ไม่ผ่าน (<60%)</span>
+            <i class="fa-solid fa-circle-xmark text-rose-500 text-lg"></i>
+          </div>
+          <div id="stat-fail-count" class="text-2xl sm:text-3xl font-black font-kanit text-rose-600">0</div>
+          <span id="stat-fail-rate" class="text-xs sm:text-sm text-rose-600 font-bold">0% ไม่ผ่าน</span>
+        </div>
+
+        <!-- Avg Score -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs sm:text-sm font-bold">คะแนนเฉลี่ย</span>
+            <i class="fa-solid fa-chart-simple text-amber-500 text-lg"></i>
+          </div>
+          <div id="stat-avg-score" class="text-2xl sm:text-3xl font-black font-kanit text-slate-900">0.0</div>
+          <span class="text-xs text-slate-400">เต็ม 10 คะแนน</span>
+        </div>
+
+        <!-- Anti-cheat Alert Average -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs sm:text-sm font-bold">เฉลี่ยสลับหน้าจอ</span>
+            <i class="fa-solid fa-triangle-exclamation text-orange-500 text-lg"></i>
+          </div>
+          <div id="stat-avg-switches" class="text-2xl sm:text-3xl font-black font-kanit text-orange-600">0.0</div>
+          <span class="text-xs text-slate-400">ครั้ง/คน</span>
+        </div>
+      </div>
+
+      <!-- Filters & Score Table -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+        
+        <!-- Table Search & Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Search box -->
+          <div class="relative flex-grow max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input type="text" id="teacher-search-input" oninput="App.renderTeacherTable()" placeholder="ค้นหารหัสนักศึกษา หรือชื่อ-นามสกุล..." class="w-full bg-slate-50 border border-slate-300 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500">
+          </div>
+
+          <!-- Filters -->
+          <div class="flex items-center flex-wrap gap-2 text-sm">
+            <select id="teacher-filter-class" onchange="App.renderTeacherTable()" class="bg-slate-50 border border-slate-300 rounded-2xl px-3 py-2 text-slate-700 font-medium">
+              <option value="all">ทุกกลุ่มเรียน</option>
+              <option value="ปวช.1/1">ปวช.1/1</option>
+              <option value="ปวช.2/1">ปวช.2/1</option>
+              <option value="ปวช.3/1">ปวช.3/1</option>
+              <option value="ปวส.1/1">ปวส.1/1</option>
+              <option value="ปวส.2/1">ปวส.2/1</option>
+              <option value="other">อื่น ๆ</option>
+            </select>
+
+            <select id="teacher-filter-status" onchange="App.renderTeacherTable()" class="bg-slate-50 border border-slate-300 rounded-2xl px-3 py-2 text-slate-700 font-medium">
+              <option value="all">ผลการสอบทั้งหมด</option>
+              <option value="pass">ผ่านเกณฑ์ (>=60%)</option>
+              <option value="fail">ไม่ผ่านเกณฑ์ (<60%)</option>
+            </select>
+
+            <button onclick="App.confirmClearRecords()" class="px-3.5 py-2 text-rose-600 hover:bg-rose-50 rounded-2xl border border-rose-200 text-xs font-bold transition-all" title="ล้างผลสอบทั้งหมด">
+              <i class="fa-solid fa-trash-can mr-1"></i> ล้างข้อมูลคะแนน
+            </button>
+          </div>
+        </div>
+
+        <!-- Student Score Data Table -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-sm text-slate-700">
+            <thead class="bg-slate-50 text-slate-800 font-bold border-b border-slate-200 text-xs uppercase tracking-wider">
+              <tr>
+                <th class="py-3.5 px-4 text-center">ลำดับ</th>
+                <th class="py-3.5 px-4">รหัสนักศึกษา</th>
+                <th class="py-3.5 px-4">ชื่อ - นามสกุล</th>
+                <th class="py-3.5 px-4">ห้อง/กลุ่ม</th>
+                <th class="py-3.5 px-4">ชุดข้อสอบ</th>
+                <th class="py-3.5 px-4 text-center">คะแนน</th>
+                <th class="py-3.5 px-4 text-center">ร้อยละ</th>
+                <th class="py-3.5 px-4 text-center">เวลาที่ใช้</th>
+                <th class="py-3.5 px-4 text-center">สลับจอ</th>
+                <th class="py-3.5 px-4 text-center">สถานะ</th>
+                <th class="py-3.5 px-4 text-center">วัน-เวลาที่ส่ง</th>
+                <th class="py-3.5 px-4 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-score-tbody" class="divide-y divide-slate-100 font-medium">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER -->
+  <!-- ========================================================================= -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs sm:text-sm text-slate-500 mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 space-y-1.5">
+      <p class="font-bold text-slate-800 text-sm sm:text-base">
+        ระบบแบบทดสอบ 13 ข้อ พ.ร.บ.คอมพิวเตอร์ (DBT Law 13 ComP.)
+      </p>
+      <p>
+        พัฒนาโดย <span class="font-bold text-blue-700">ครูบี ผ่องพรรณ จันทร์สมร</span> • สาขาวิชาเทคโนโลยีธุรกิจดิจิทัล
+      </p>
+      <p class="text-xs text-slate-400">
+        อ้างอิงข้อมูล: กองบัญชาการตำรวจสันติบาล (บช.ส.) • พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ (ฉบับที่ 2) พ.ศ. 2560
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- MODALS & DIALOGS -->
+  <!-- ========================================================================= -->
+
+  <!-- 1. TEACHER AUTH PIN MODAL (6-DIGIT PIN) -->
+  <div id="teacher-auth-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl border border-slate-100 text-center relative">
+      <button onclick="App.closeTeacherAuth()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600 p-2">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+
+      <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-2xl mb-3 shadow-inner">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h3 class="text-xl sm:text-2xl font-black font-kanit text-slate-900">เข้าสู่ระบบครูผู้สอน</h3>
+      <p class="text-xs sm:text-sm text-slate-500 mb-6">กรุณาระบุรหัส PIN 6 หลักเพื่อเข้าสู่แดชบอร์ด</p>
+
+      <!-- PIN Display Dots -->
+      <div class="flex justify-center space-x-3 mb-6">
+        <div id="pin-dot-1" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-slate-100 transition-all"></div>
+        <div id="pin-dot-2" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-slate-100 transition-all"></div>
+        <div id="pin-dot-3" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-slate-100 transition-all"></div>
+        <div id="pin-dot-4" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-slate-100 transition-all"></div>
+        <div id="pin-dot-5" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-slate-100 transition-all"></div>
+        <div id="pin-dot-6" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-slate-100 transition-all"></div>
+      </div>
+
+      <div id="pin-error-msg" class="text-xs text-rose-600 font-bold mb-3 min-h-[18px]"></div>
+
+      <!-- PIN Keypad -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto font-kanit">
+        <button onclick="App.enterPinDigit('1')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">1</button>
+        <button onclick="App.enterPinDigit('2')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">2</button>
+        <button onclick="App.enterPinDigit('3')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">3</button>
+        <button onclick="App.enterPinDigit('4')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">4</button>
+        <button onclick="App.enterPinDigit('5')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">5</button>
+        <button onclick="App.enterPinDigit('6')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">6</button>
+        <button onclick="App.enterPinDigit('7')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">7</button>
+        <button onclick="App.enterPinDigit('8')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">8</button>
+        <button onclick="App.enterPinDigit('9')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">9</button>
+        <button onclick="App.clearPin()" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-base font-bold">C</button>
+        <button onclick="App.enterPinDigit('0')" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-2xl font-bold">0</button>
+        <button onclick="App.deletePinDigit()" class="keypad-btn py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-lg"><i class="fa-solid fa-delete-left"></i></button>
+      </div>
+
+      <p class="text-xs text-slate-400 mt-4 font-medium">รหัสเริ่มต้น: <strong>123456</strong></p>
+    </div>
+  </div>
+
+  <!-- 2. ANTI-CHEAT TAB SWITCH WARNING MODAL -->
+  <div id="anti-cheat-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-9 max-w-md w-full shadow-2xl border-2 border-rose-300 text-center animate-bounce-once">
+      <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-3xl mb-4 pulse-danger">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-2xl font-black font-kanit text-slate-900 mb-2">ตรวจพบการสลับหน้าจอ!</h3>
+      <p class="text-sm sm:text-base text-slate-600 mb-5 leading-relaxed">
+        ระบบได้บันทึกการออกจากหน้าต่างทำแบบทดสอบเรียบร้อยแล้ว
+      </p>
+      <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 mb-6 text-rose-900">
+        <span class="text-xs font-bold block uppercase tracking-wider mb-1">จำนวนครั้งที่สลับหน้าจอปัจจุบัน</span>
+        <span id="anticheat-modal-count" class="text-4xl font-black font-kanit text-rose-600">1</span> ครั้ง
+      </div>
+      <button onclick="App.dismissAntiCheatModal()" class="w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-kanit font-bold text-base sm:text-lg shadow-lg transition-all">
+        เข้าใจแล้ว และกลับเข้าสู่แบบทดสอบ
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. INFOGRAPHIC & 13 LAW SUMMARY MODAL -->
+  <div id="infographic-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+          <i class="fa-solid fa-book-bookmark text-amber-300 text-xl"></i>
+          <h3 class="text-lg sm:text-xl font-bold font-kanit">คู่มือทบทวน 13 ข้อต้องรู้ พ.ร.บ.คอมพ์ 60</h3>
+        </div>
+        <button onclick="App.closeInfographicModal()" class="text-white/80 hover:text-white p-2">
+          <i class="fa-solid fa-xmark text-2xl"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-6">
+        
+        <!-- Toggle View Mode: Infographic Image vs Text Cards -->
+        <div class="flex items-center justify-center space-x-3">
+          <button id="btn-view-cards" onclick="App.switchInfographicView('cards')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-kanit bg-blue-600 text-white shadow-md">
+            <i class="fa-solid fa-list-check mr-1.5"></i> ดูแบบการ์ด 13 ข้อ
+          </button>
+          <button id="btn-view-image" onclick="App.switchInfographicView('image')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-kanit bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <i class="fa-solid fa-image mr-1.5"></i> ดูรูปโปสเตอร์ต้นฉบับ
+          </button>
+        </div>
+
+        <!-- 13 Cards Container -->
+        <div id="info-cards-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Image Poster Container -->
+        <div id="info-image-container" class="hidden text-center">
+          <img src="assets/infographic.png" alt="13 ข้อต้องรู้ พ.ร.บ.คอมพ์ 60" class="max-w-full md:max-w-md mx-auto rounded-2xl shadow-xl border border-slate-200">
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs sm:text-sm text-slate-600">
+        <span>ข้อมูลจาก: กองบัญชาการตำรวจสันติบาล (บช.ส.)</span>
+        <button onclick="App.closeInfographicModal()" class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl font-bold">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 4. ROSTER MANAGER MODAL -->
+  <div id="roster-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-xl font-black font-kanit text-slate-900 flex items-center space-x-2">
+          <i class="fa-solid fa-users-gear text-indigo-600"></i>
+          <span>จัดการรายชื่อนักศึกษาในระบบ</span>
+        </h3>
+        <button onclick="App.closeRosterModal()" class="text-slate-400 hover:text-slate-600 p-2">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-4">
+        <!-- Add Single Student Form -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <h4 class="text-sm font-bold text-slate-800 mb-2">➕ เพิ่มนักศึกษารายบุคคล</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+            <input type="text" id="roster-add-id" placeholder="รหัสนักศึกษา" class="p-2.5 border border-slate-300 rounded-xl">
+            <input type="text" id="roster-add-name" placeholder="ชื่อ - นามสกุล" class="p-2.5 border border-slate-300 rounded-xl">
+            <select id="roster-add-class" class="p-2.5 border border-slate-300 rounded-xl font-medium">
+              <option value="ปวช.1/1">ปวช.1/1</option>
+              <option value="ปวช.2/1">ปวช.2/1</option>
+              <option value="ปวช.3/1">ปวช.3/1</option>
+              <option value="ปวส.1/1">ปวส.1/1</option>
+              <option value="ปวส.2/1">ปวส.2/1</option>
+            </select>
+          </div>
+          <button onclick="App.addSingleStudent()" class="mt-2.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-bold">
+            บันทึกเพิ่มนักศึกษา
+          </button>
+        </div>
+
+        <!-- Bulk Import Form -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <h4 class="text-sm font-bold text-slate-800 mb-1">📋 วางรายชื่อแบบกลุ่ม (Bulk Import)</h4>
+          <p class="text-xs text-slate-500 mb-2">รูปแบบต่อ 1 บรรทัด: <code>รหัสนักศึกษา, ชื่อ-นามสกุล, ห้อง</code></p>
+          <textarea id="roster-bulk-textarea" rows="4" placeholder="66209010001, นายสมชาย หมายมั่น, ปวช.1/1&#10;66209010002, นางสาวสมหญิง จริงใจ, ปวช.1/1" class="w-full p-3 border border-slate-300 rounded-xl text-xs font-mono"></textarea>
+          <div class="flex justify-between items-center mt-2">
+            <button onclick="App.importBulkStudents()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-bold">
+              นำเข้ารายชื่อทั้งหมด
+            </button>
+            <button onclick="App.resetDefaultRoster()" class="text-xs text-slate-600 hover:text-slate-800 font-medium">
+              โหลดรายชื่อตัวอย่างเริ่มต้น
+            </button>
+          </div>
+        </div>
+
+        <!-- Current Roster Summary -->
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="text-sm font-bold text-slate-800">รายชื่อในระบบปัจจุบัน (<span id="roster-count-display">0</span> คน)</h4>
+            <button onclick="App.clearAllRoster()" class="text-xs text-rose-600 hover:underline font-medium">ล้างรายชื่อทั้งหมด</button>
+          </div>
+          <div id="roster-list-preview" class="max-h-48 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl text-xs sm:text-sm">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button onclick="App.closeRosterModal()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-950 text-white rounded-xl text-sm font-bold">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. TEACHER SETTINGS MODAL -->
+  <div id="settings-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-xl font-black font-kanit text-slate-900 flex items-center space-x-2">
+          <i class="fa-solid fa-gear text-blue-600"></i>
+          <span>ตั้งค่าระบบและรหัส PIN</span>
+        </h3>
+        <button onclick="App.closeSettingsModal()" class="text-slate-400 hover:text-slate-600 p-2">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-4 text-sm">
+        <!-- Change PIN -->
+        <div>
+          <label class="block font-bold text-slate-800 mb-1 text-xs sm:text-sm">รหัส PIN 6 หลักใหม่</label>
+          <input type="password" maxlength="6" id="setting-new-pin" placeholder="รหัสตัวเลข 6 หลัก (เช่น 123456)" class="w-full p-3 border border-slate-300 rounded-xl text-lg tracking-widest text-center font-mono font-bold">
+        </div>
+
+        <!-- Passing Score Percentage -->
+        <div>
+          <label class="block font-bold text-slate-800 mb-1 text-xs sm:text-sm">เกณฑ์คะแนนสอบผ่าน (%)</label>
+          <input type="number" id="setting-pass-percent" value="60" min="10" max="100" class="w-full p-3 border border-slate-300 rounded-xl text-base font-bold">
+        </div>
+
+        <!-- Teacher Name display -->
+        <div>
+          <label class="block font-bold text-slate-800 mb-1 text-xs sm:text-sm">ชื่อครูผู้สอนสำหรับแสดงในรายงาน</label>
+          <input type="text" id="setting-teacher-name" value="ครูบี ผ่องพรรณ จันทร์สมร" class="w-full p-3 border border-slate-300 rounded-xl text-base font-bold">
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
+        <button onclick="App.closeSettingsModal()" class="px-4 py-2.5 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-bold">ยกเลิก</button>
+        <button onclick="App.saveSettings()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. STUDENT ANSWER DETAIL MODAL (FOR TEACHER) -->
+  <div id="student-detail-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="student-detail-title" class="text-xl font-black font-kanit text-slate-900">รายละเอียดผลการสอบ</h3>
+          <p id="student-detail-sub" class="text-xs sm:text-sm text-slate-600 font-medium">นายสมชาย หมายมั่น</p>
+        </div>
+        <button onclick="App.closeStudentDetailModal()" class="text-slate-400 hover:text-slate-600 p-2">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div id="student-detail-body" class="overflow-y-auto py-4 space-y-4 text-xs sm:text-sm">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button onclick="App.closeStudentDetailModal()" class="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-bold">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PRINT REPORT CONTAINER (OFFICIAL THAI ACADEMIC SCORE REPORT) -->
+  <!-- ========================================================================= -->
+  <div id="print-report-container" class="hidden">
+    <!-- Header -->
+    <div class="text-center pb-2 border-b-2 border-slate-900 mb-4">
+      <div class="print-header-title">แบบรายงานผลสัมฤทธิ์ทางการเรียนและคะแนนแบบทดสอบ</div>
+      <div class="print-subtitle">
+        เรื่อง 13 ข้อต้องรู้ พ.ร.บ.คอมพิวเตอร์ 2560 (DBT Law 13 ComP.)
+      </div>
+    </div>
+
+    <!-- Meta Details Grid -->
+    <div class="print-meta-grid">
+      <div>
+        <p><strong>สาขาวิชา:</strong> เทคโนโลยีธุรกิจดิจิทัล (DBT)</p>
+        <p id="print-report-class"><strong>ระดับชั้น/กลุ่มเรียน:</strong> ทุกกลุ่มเรียน</p>
+        <p id="print-report-teacher"><strong>ครูผู้สอน/ผู้ประเมิน:</strong> ครูบี ผ่องพรรณ จันทร์สมร</p>
+      </div>
+      <div class="text-right">
+        <p id="print-report-date"><strong>วันที่พิมพ์รายงาน:</strong> 25 สิงหาคม 2569</p>
+        <p id="print-report-count"><strong>จำนวนผู้เข้าทดสอบ:</strong> 0 คน</p>
+        <p><strong>เกณฑ์ผ่านการประเมิน:</strong> ร้อยละ 60 ขึ้นไป</p>
+      </div>
+    </div>
+
+    <!-- Printable Table -->
+    <table class="w-full mb-4">
+      <thead>
+        <tr>
+          <th style="width: 6%;">ลำดับ</th>
+          <th style="width: 16%;">รหัสนักศึกษา</th>
+          <th style="width: 26%;">ชื่อ - สกุล</th>
+          <th style="width: 14%;">กลุ่มเรียน</th>
+          <th style="width: 10%;">คะแนน</th>
+          <th style="width: 10%;">ร้อยละ</th>
+          <th style="width: 8%;">สลับจอ</th>
+          <th style="width: 10%;">ผลประเมิน</th>
+        </tr>
+      </thead>
+      <tbody id="print-report-tbody">
+        <!-- Rendered by JS -->
+      </tbody>
+    </table>
+
+    <!-- Statistics Summary Box -->
+    <div class="print-summary-box">
+      <div class="grid grid-cols-4 text-center font-sarabun text-xs">
+        <div>จำนวนผู้สอบ: <strong id="print-stat-total">0</strong> คน</div>
+        <div>สอบผ่าน: <strong id="print-stat-pass">0</strong> คน (<span id="print-stat-passrate">0%</span>)</div>
+        <div>สอบไม่ผ่าน: <strong id="print-stat-fail">0</strong> คน</div>
+        <div>คะแนนเฉลี่ย: <strong id="print-stat-avg">0.0</strong> / 10</div>
+      </div>
+    </div>
+
+    <!-- Signature Block -->
+    <div class="print-signature-section">
+      <div class="signature-box">
+        <br><br>
+        <p>ลงชื่อ..............................................................</p>
+        <p>( ครูบี ผ่องพรรณ จันทร์สมร )</p>
+        <p>ครูผู้สอน / ผู้รับผิดชอบรายวิชา</p>
+      </div>
+      <div class="signature-box">
+        <br><br>
+        <p>ลงชื่อ..............................................................</p>
+        <p>( .............................................................. )</p>
+        <p>หัวหน้าแผนกวิชา / ฝ่ายวิชาการ</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
